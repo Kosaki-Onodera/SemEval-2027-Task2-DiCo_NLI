@@ -33,6 +33,12 @@ if __name__ == "__main__":
     parser.add_argument("--do_train", action=argparse.BooleanOptionalAction, help="Whether to perform training.", required=True)
     parser.add_argument("--train_path", type=str, help="Path to the training dataset.")
     parser.add_argument("--train_reference_path", type=str, help="Reference CSV with reverse_pair_id, required for paired consistency training.")
+    parser.add_argument(
+        "--force_paired_dataset",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Use reversal-pair grouped training data even when pair loss is disabled.",
+    )
     parser.add_argument("--do_dev", action=argparse.BooleanOptionalAction, help="Whether to evaluate on a development dataset.", required=True)
     parser.add_argument("--dev_path", type=str, help="Path to the development dataset.")
     parser.add_argument("--do_test", action=argparse.BooleanOptionalAction, help="Whether to perform testing.", required=True)
@@ -47,15 +53,24 @@ if __name__ == "__main__":
     parser.add_argument("--wd", type=float, help="Weight decay for the optimizer. ([1e-6, 5e-6, 8e-6, 1e-5, 5e-5, 1e-4, 5e-4, 1e-3, 5e-3, 1e-2, 5e-2, 1e-1])")
     parser.add_argument("--num_epochs", type=int, help="Number of training epochs (between 1 and 10).")
     parser.add_argument("--gradient_accumulation_steps", type=int, default=1, help="Number of micro-batches accumulated into one optimizer step.")
+    parser.add_argument("--negative_sampling_ratio", type=float, default=0.0, help="Target NEGATIVE_OTHER sampling ratio in each epoch. Set 0 to disable oversampling.")
+    parser.add_argument("--ce_weight", type=float, default=1.0, help="Cross-entropy loss weight. Set 0 for SCL-only training.")
+    parser.add_argument("--log_every_steps", type=int, default=50, help="Print explicit training progress every N micro-batches.")
     parser.add_argument("--negative_class_weight", type=float, default=1.0, help="Cross-entropy loss weight for NEGATIVE_OTHER.")
     parser.add_argument("--rdrop_alpha", type=float, default=0.0, help="R-Drop symmetric KL loss weight. Set 0 to disable R-Drop.")
     parser.add_argument("--scl_weight", type=float, default=0.0, help="Supervised contrastive loss weight. Set 0 to disable SCL.")
+    parser.add_argument("--pair_scl_weight", type=float, default=0.0, help="Pair-aware reversal contrastive loss weight.")
+    parser.add_argument("--two_stage_head", action=argparse.BooleanOptionalAction, default=False, help="Use a reversible/NEGATIVE gate plus a three-way relation head.")
+    parser.add_argument("--aux_gate_head", action=argparse.BooleanOptionalAction, default=False, help="Add an auxiliary reversible/NEGATIVE gate while retaining four-class inference.")
+    parser.add_argument("--aux_gate_weight", type=float, default=0.2, help="Auxiliary gate loss weight.")
+    parser.add_argument("--gate_negative_class_weight", type=float, default=1.5, help="Gate loss weight for NEGATIVE_OTHER.")
     parser.add_argument("--scl_temperature", type=float, default=0.07, help="Temperature for supervised contrastive loss.")
     parser.add_argument("--scl_queue_size", type=int, default=512, help="Maximum number of detached representations in the SCL queue.")
     parser.add_argument("--scl_min_queue_size", type=int, default=64, help="Minimum queue size before SCL is applied.")
     parser.add_argument("--scl_per_class_queue_size", type=int, default=128, help="Maximum SCL queue size for each label.")
     parser.add_argument("--scl_initial_per_class", type=int, default=32, help="Number of current-model representations used to prefill each class queue at epoch start.")
     parser.add_argument("--pair_consistency_weight", type=float, default=0.0, help="Reversal-consistency KL weight for paired second-stage training.")
+    parser.add_argument("--pair_consistency_margin", type=float, default=0.0, help="Only penalize pair JSD above this margin.")
     parser.add_argument("--negative_mass_penalty_weight", type=float, default=0.0, help="Penalty weight for NEGATIVE_OTHER probability on reversible pairs.")
     parser.add_argument("--use_lora", action=argparse.BooleanOptionalAction, default=False, help="Wrap the classification model with a PEFT LoRA adapter.")
     parser.add_argument("--load_in_4bit", action=argparse.BooleanOptionalAction, default=False, help="Load the base model in 4-bit NF4 for QLoRA training.")
@@ -65,6 +80,7 @@ if __name__ == "__main__":
     parser.add_argument("--lora_target_modules", type=str, default="query_proj,value_proj", help="Comma-separated LoRA target module names.")
     parser.add_argument("--adapter_path", type=str, help="Optional existing PEFT adapter directory to load for training or inference.")
     parser.add_argument("--gradient_checkpointing", action=argparse.BooleanOptionalAction, default=False, help="Trade compute for lower activation memory.")
+    parser.add_argument("--freeze_encoder", action=argparse.BooleanOptionalAction, default=False, help="Freeze encoder parameters and train only pooler and classifier.")
     parser.add_argument("--compute_dtype", choices=["float16", "bfloat16", "float32"], default="float16", help="Compute dtype for model loading and 4-bit activations.")
     parser.add_argument("--use_amp", action=argparse.BooleanOptionalAction, default=False, help="Enable CUDA autocast for full fine-tuning. LoRA enables autocast automatically.")
     parser.add_argument("--deterministic", action=argparse.BooleanOptionalAction, default=True, help="Enable deterministic PyTorch algorithms. Disabled automatically for 4-bit models.")
@@ -106,28 +122,39 @@ if __name__ == "__main__":
         assert 1 <= args.batch_size <= 64, "--batch_size must be between 1 and 64."
 
     assert args.gradient_accumulation_steps >= 1, "--gradient_accumulation_steps must be at least 1."
+    assert 0 <= args.negative_sampling_ratio < 1, "--negative_sampling_ratio must be in [0, 1)."
+    assert args.ce_weight >= 0, "--ce_weight must be non-negative."
+    assert args.log_every_steps >= 1, "--log_every_steps must be at least 1."
     assert args.negative_class_weight > 0, "--negative_class_weight must be positive."
     assert args.rdrop_alpha >= 0, "--rdrop_alpha must be non-negative."
     assert args.scl_weight >= 0, "--scl_weight must be non-negative."
+    assert args.pair_scl_weight >= 0, "--pair_scl_weight must be non-negative."
+    assert args.aux_gate_weight > 0, "--aux_gate_weight must be positive."
+    assert args.gate_negative_class_weight > 0, "--gate_negative_class_weight must be positive."
     assert args.scl_temperature > 0, "--scl_temperature must be positive."
     assert args.scl_queue_size >= 2, "--scl_queue_size must be at least 2."
     assert 2 <= args.scl_min_queue_size <= args.scl_queue_size, "--scl_min_queue_size must be between 2 and --scl_queue_size."
     assert args.scl_per_class_queue_size >= 2, "--scl_per_class_queue_size must be at least 2."
     assert 1 <= args.scl_initial_per_class <= args.scl_per_class_queue_size, "--scl_initial_per_class must be between 1 and --scl_per_class_queue_size."
     assert args.pair_consistency_weight >= 0, "--pair_consistency_weight must be non-negative."
+    assert args.pair_consistency_margin >= 0, "--pair_consistency_margin must be non-negative."
     assert args.negative_mass_penalty_weight >= 0, "--negative_mass_penalty_weight must be non-negative."
     assert not (args.rdrop_alpha > 0 and args.scl_weight > 0), "Do not enable R-Drop and SCL in the same controlled experiment."
-    assert not (args.rdrop_alpha > 0 and args.pair_consistency_weight > 0), "Do not enable R-Drop and pair consistency together."
-    assert not (args.scl_weight > 0 and args.pair_consistency_weight > 0), "Run SCL and pair consistency in separate stages."
     assert args.pair_consistency_weight == 0 or args.do_train, "--pair_consistency_weight requires --do_train."
-    assert args.pair_consistency_weight == 0 or args.train_reference_path is not None, "--train_reference_path is required for pair consistency training."
-    assert args.pair_consistency_weight == 0 or os.path.isfile(args.train_reference_path), "--train_reference_path must be a valid file."
+    needs_train_reference = (
+        args.pair_consistency_weight > 0
+        or args.force_paired_dataset
+    )
+    assert not needs_train_reference or args.train_reference_path is not None, "--train_reference_path is required for pair-grouped training."
+    assert not needs_train_reference or os.path.isfile(args.train_reference_path), "--train_reference_path must be a valid file."
     assert args.lora_r > 0, "--lora_r must be positive."
     assert args.lora_alpha > 0, "--lora_alpha must be positive."
     assert 0 <= args.lora_dropout <= 1, "--lora_dropout must be between 0 and 1."
     assert 0 < args.warmup_pcrt <= 0.1 if args.warmup_pcrt is not None else True, "--warmup_pcrt must be greater than 0 and no more than 0.1."
     assert args.adapter_path is None or args.use_lora, "--adapter_path requires --use_lora."
     assert not args.load_in_4bit or args.use_lora, "--load_in_4bit is intended for QLoRA and requires --use_lora."
+    assert not (args.freeze_encoder and args.use_lora), "--freeze_encoder and --use_lora cannot be enabled together."
+    assert not (args.two_stage_head and args.aux_gate_head), "--two_stage_head and --aux_gate_head cannot be enabled together."
     
     if any(arg is not None for arg in [args.num_epochs, args.lr, args.wd, args.warmup_pcrt]):
         assert args.do_train, "Some hyperparameters were set but training is disabled"  
@@ -161,6 +188,7 @@ if __name__ == "__main__":
         "do_train": args.do_train,
         "train_path": args.train_path,
         "train_reference_path": args.train_reference_path,
+        "force_paired_dataset": args.force_paired_dataset,
         "do_dev": args.do_dev,
         "dev_path": args.dev_path,
         "do_test": args.do_test,
@@ -173,15 +201,24 @@ if __name__ == "__main__":
         "wd": args.wd,
         "num_epochs": args.num_epochs,
         "gradient_accumulation_steps": args.gradient_accumulation_steps,
+        "negative_sampling_ratio": args.negative_sampling_ratio,
+        "ce_weight": args.ce_weight,
+        "log_every_steps": args.log_every_steps,
         "negative_class_weight": args.negative_class_weight,
         "rdrop_alpha": args.rdrop_alpha,
         "scl_weight": args.scl_weight,
+        "pair_scl_weight": args.pair_scl_weight,
+        "two_stage_head": args.two_stage_head,
+        "aux_gate_head": args.aux_gate_head,
+        "aux_gate_weight": args.aux_gate_weight,
+        "gate_negative_class_weight": args.gate_negative_class_weight,
         "scl_temperature": args.scl_temperature,
         "scl_queue_size": args.scl_queue_size,
         "scl_min_queue_size": args.scl_min_queue_size,
         "scl_per_class_queue_size": args.scl_per_class_queue_size,
         "scl_initial_per_class": args.scl_initial_per_class,
         "pair_consistency_weight": args.pair_consistency_weight,
+        "pair_consistency_margin": args.pair_consistency_margin,
         "negative_mass_penalty_weight": args.negative_mass_penalty_weight,
         "use_lora": args.use_lora,
         "load_in_4bit": args.load_in_4bit,
@@ -191,6 +228,7 @@ if __name__ == "__main__":
         "lora_target_modules": args.lora_target_modules,
         "adapter_path": args.adapter_path,
         "gradient_checkpointing": args.gradient_checkpointing,
+        "freeze_encoder": args.freeze_encoder,
         "compute_dtype": args.compute_dtype,
         "use_amp": args.use_amp,
         "deterministic": args.deterministic,

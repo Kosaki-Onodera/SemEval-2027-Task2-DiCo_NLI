@@ -11,6 +11,13 @@ class Model:
         self.use_lora: bool = bool(params.get("use_lora", False))
         self.load_in_4bit: bool = bool(params.get("load_in_4bit", False))
         self.gradient_checkpointing: bool = bool(params.get("gradient_checkpointing", False))
+        self.freeze_encoder: bool = bool(params.get("freeze_encoder", False))
+        self.two_stage_head: bool = bool(params.get("two_stage_head", False))
+        self.aux_gate_head: bool = bool(params.get("aux_gate_head", False))
+        self.aux_gate_weight: float = float(params.get("aux_gate_weight", 0.2))
+        self.gate_negative_class_weight: float = float(
+            params.get("gate_negative_class_weight", 1.5)
+        )
         self.compute_dtype = self._resolve_compute_dtype(str(params.get("compute_dtype", "float16")))
         class_weights = params.get("class_weights")
         self.class_weights = (
@@ -44,7 +51,16 @@ class Model:
                 # GPT2, OPT
                 print("Warning: classifier_dropout attribute not found in AutoConfig. Dropout will make no effect.")
 
-        self.config.num_labels = int(params["num_labels"])
+        if self.aux_gate_head:
+            self.config.num_labels = 6
+        elif self.two_stage_head:
+            self.config.num_labels = 5
+        else:
+            self.config.num_labels = int(params["num_labels"])
+        if self.two_stage_head:
+            self.config.two_stage_head = True
+        if self.aux_gate_head:
+            self.config.aux_gate_head = True
 
         self.tokenizer = AutoTokenizer.from_pretrained(
             pretrained_model_name_or_path=str(params["tokenizer_path"])
@@ -72,8 +88,49 @@ class Model:
             # trainer. DeBERTa-v2-xxlarge is unstable when all weights are
             # converted directly to FP16.
             model_kwargs["torch_dtype"] = torch.float32
+        else:
+            # Full fine-tuning uses AdamW and GradScaler. Master weights and
+            # gradients must stay FP32 even when autocast performs the forward
+            # and backward computation in FP16. Some checkpoints, including
+            # DeBERTa-v3-large, declare FP16 in their stored config.
+            model_kwargs["torch_dtype"] = torch.float32
 
         self.model = AutoModelForSequenceClassification.from_pretrained(**model_kwargs)
+
+        if not self.use_lora and not self.load_in_4bit:
+            # Defensive conversion for configs that still request a lower
+            # precision despite the explicit loading dtype.
+            self.model.float()
+            parameter_dtype = next(self.model.parameters()).dtype
+            if parameter_dtype != torch.float32:
+                raise RuntimeError(
+                    "Full fine-tuning requires FP32 master weights, "
+                    f"but the model dtype is {parameter_dtype}."
+                )
+            print("Full fine-tuning parameter dtype: float32")
+
+        if self.freeze_encoder:
+            for parameter in self.model.parameters():
+                parameter.requires_grad = False
+
+            head_keywords = ("pooler", "classifier")
+            trainable_head_names = []
+
+            for name, parameter in self.model.named_parameters():
+                if any(keyword in name for keyword in head_keywords):
+                    parameter.requires_grad = True
+                    trainable_head_names.append(name)
+
+            if not trainable_head_names:
+                raise RuntimeError(
+                    "freeze_encoder=True but no pooler or classifier "
+                    "parameters were found."
+                )
+
+            print(
+                "Encoder frozen. Trainable head parameters: "
+                f"{len(trainable_head_names)}"
+            )
 
         # For pythia
         if not self.tokenizer.pad_token:
@@ -84,7 +141,7 @@ class Model:
 
         if self.use_lora:
             self.model = self._attach_lora(params)
-        elif self.gradient_checkpointing:
+        elif self.gradient_checkpointing and not self.freeze_encoder:
             if hasattr(self.model.config, "use_cache"):
                 self.model.config.use_cache = False
             self.model.gradient_checkpointing_enable()
@@ -188,6 +245,91 @@ class Model:
                 inputs["labels"] = labels
 
         outputs: SequenceClassifierOutput = self.model(**inputs)
+
+        if self.aux_gate_head:
+            main_logits = outputs.logits[:, :4]
+
+            if labels is None:
+                return SequenceClassifierOutput(logits=main_logits)
+
+            flat_labels = labels.view(-1)
+            main_loss = F.cross_entropy(
+                main_logits,
+                flat_labels,
+                weight=(
+                    self.class_weights.to(device=main_logits.device)
+                    if self.class_weights is not None
+                    else None
+                ),
+            )
+            gate_logits = outputs.logits[:, 4:6]
+            gate_labels = (flat_labels != 3).long()
+            gate_loss = F.cross_entropy(
+                gate_logits,
+                gate_labels,
+                weight=torch.tensor(
+                    [
+                        self.gate_negative_class_weight,
+                        1.0,
+                    ],
+                    dtype=gate_logits.dtype,
+                    device=gate_logits.device,
+                ),
+            )
+
+            return SequenceClassifierOutput(
+                loss=main_loss + self.aux_gate_weight * gate_loss,
+                logits=main_logits,
+            )
+
+        if labels is not None and self.two_stage_head:
+            flat_labels = labels.view(-1)
+            gate_labels = (flat_labels != 3).long()
+            gate_logits = outputs.logits[:, :2]
+            relation_logits = outputs.logits[:, 2:5]
+            gate_loss = F.cross_entropy(
+                gate_logits,
+                gate_labels,
+                weight=torch.tensor(
+                    [
+                        self.gate_negative_class_weight,
+                        1.0,
+                    ],
+                    dtype=gate_logits.dtype,
+                    device=gate_logits.device,
+                ),
+            )
+
+            reversible_mask = flat_labels != 3
+            if reversible_mask.any():
+                relation_loss = F.cross_entropy(
+                    relation_logits[reversible_mask],
+                    flat_labels[reversible_mask],
+                )
+            else:
+                relation_loss = gate_logits.sum() * 0.0
+
+            loss = gate_loss + relation_loss
+            gate_log_probs = F.log_softmax(gate_logits.float(), dim=-1)
+            relation_log_probs = F.log_softmax(
+                relation_logits.float(),
+                dim=-1,
+            )
+            mapped_log_probs = torch.empty(
+                (flat_labels.shape[0], 4),
+                dtype=torch.float32,
+                device=gate_logits.device,
+            )
+            mapped_log_probs[:, :3] = (
+                relation_log_probs
+                + gate_log_probs[:, 1:2]
+            )
+            mapped_log_probs[:, 3] = gate_log_probs[:, 0]
+
+            return SequenceClassifierOutput(
+                loss=loss,
+                logits=mapped_log_probs,
+            )
 
         if labels is not None and self.class_weights is not None:
             loss = F.cross_entropy(

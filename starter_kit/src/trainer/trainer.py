@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn.functional as F
-from torch.utils.data import DataLoader, SequentialSampler, RandomSampler, Subset
+from torch.utils.data import DataLoader, SequentialSampler, RandomSampler, Subset, WeightedRandomSampler
 import transformers
 from transformers.modeling_outputs import SequenceClassifierOutput
 from src.trainer.helpers.data_reader import read_transform_dico, label_encoder
@@ -121,12 +121,16 @@ class Trainer:
 
         # Generate Datasets and Dataloaders
         if params["do_train"]:
-            if float(params.get("pair_consistency_weight", 0.0)) > 0:
+            if (
+                float(params.get("pair_consistency_weight", 0.0)) > 0
+                or bool(params.get("force_paired_dataset", False))
+            ):
                 self.train_dataset = self._build_reversal_pair_dataset()
             else:
                 self.train_dataset = self.model.tokenize(data=self.X_train)
                 self.train_dataset = NLIDataset(X=self.train_dataset, labels=self.y_train, ids=self.ids_train, device=self.device)
-            self.train_dataloader = DataLoader(dataset=self.train_dataset, batch_size=int(params["batch_size"]), collate_fn=self.train_dataset.collate_fn, sampler=RandomSampler(self.train_dataset, generator=self.g), num_workers=0)
+            train_sampler = self._build_train_sampler()
+            self.train_dataloader = DataLoader(dataset=self.train_dataset, batch_size=int(params["batch_size"]), collate_fn=self.train_dataset.collate_fn, sampler=train_sampler, num_workers=0)
             if params["do_dev"]:
                 self.dev_dataset = self.model.tokenize(data=self.X_dev)
                 self.dev_dataset = NLIDataset(X=self.dev_dataset, labels=self.y_dev, ids=self.ids_dev, device=self.device)
@@ -149,6 +153,77 @@ class Trainer:
 
         if params["do_test"]:
             self.evaluation_loop(partition="test", print_results=True)
+
+    def _build_train_sampler(self) -> Union[RandomSampler, WeightedRandomSampler]:
+        negative_ratio = float(self.params.get("negative_sampling_ratio", 0.0))
+        if negative_ratio <= 0:
+            return RandomSampler(self.train_dataset, generator=self.g)
+
+        if not 0 < negative_ratio < 1:
+            raise ValueError("negative_sampling_ratio must be in (0, 1).")
+
+        negative_index = [
+            str(label) for label in self.labels
+        ].index("NEGATIVE_OTHER")
+
+        if isinstance(self.train_dataset, ReversalPairDataset):
+            item_weights = []
+            negative_rows = 0
+            reversible_rows = 0
+
+            for group in self.train_dataset.groups:
+                if bool(group["is_reversal_pair"]):
+                    item_weights.append(1.0)
+                    reversible_rows += len(group["row_indices"])
+                else:
+                    item_weights.append(-1.0)
+                    negative_rows += len(group["row_indices"])
+
+            if negative_rows == 0 or reversible_rows == 0:
+                return RandomSampler(self.train_dataset, generator=self.g)
+
+            negative_weight = (
+                negative_ratio * reversible_rows
+                / ((1.0 - negative_ratio) * negative_rows)
+            )
+            item_weights = [
+                negative_weight if weight < 0 else weight
+                for weight in item_weights
+            ]
+            current_ratio = negative_rows / (
+                negative_rows + reversible_rows
+            )
+        else:
+            labels = np.asarray(self.y_train).reshape(-1)
+            negative_rows = int((labels == negative_index).sum())
+            reversible_rows = int((labels != negative_index).sum())
+
+            if negative_rows == 0 or reversible_rows == 0:
+                return RandomSampler(self.train_dataset, generator=self.g)
+
+            negative_weight = (
+                negative_ratio * reversible_rows
+                / ((1.0 - negative_ratio) * negative_rows)
+            )
+            item_weights = [
+                negative_weight
+                if int(label) == negative_index
+                else 1.0
+                for label in labels
+            ]
+            current_ratio = negative_rows / len(labels)
+
+        print(
+            "Negative oversampling enabled: "
+            f"current={current_ratio:.4f}, target={negative_ratio:.4f}, "
+            f"NEGATIVE weight={negative_weight:.4f}"
+        )
+        return WeightedRandomSampler(
+            weights=item_weights,
+            num_samples=len(self.train_dataset),
+            replacement=True,
+            generator=self.g,
+        )
         
     def set_seed(self) -> torch.Generator:
         # https://docs.pytorch.org/docs/stable/notes/randomness.html
@@ -320,8 +395,11 @@ class Trainer:
         num_epochs = int(self.params["num_epochs"])
         warmup_pct = float(self.params["warmup_pcrt"])
         gradient_accumulation_steps = int(self.params["gradient_accumulation_steps"])
+        ce_weight = float(self.params.get("ce_weight", 1.0))
+        log_every_steps = int(self.params.get("log_every_steps", 50))
         rdrop_alpha = float(self.params.get("rdrop_alpha", 0.0))
         scl_weight = float(self.params.get("scl_weight", 0.0))
+        pair_scl_weight = float(self.params.get("pair_scl_weight", 0.0))
         scl_temperature = float(self.params.get("scl_temperature", 0.07))
         scl_min_queue_size = int(self.params.get("scl_min_queue_size", 64))
         scl_queue_size = int(self.params.get("scl_queue_size", 512))
@@ -337,11 +415,26 @@ class Trainer:
             deque(maxlen=scl_per_class_queue_size)
             for _ in self.labels
         ]
+        projection_size = int(self.model.emb_size)
+        self.reversal_projection = torch.nn.Linear(
+            projection_size,
+            projection_size,
+            bias=False,
+        ).to(self.device)
+        with torch.no_grad():
+            self.reversal_projection.weight.copy_(
+                torch.eye(
+                    projection_size,
+                    dtype=self.reversal_projection.weight.dtype,
+                    device=self.device,
+                )
+            )
+
         trainable_parameters = [
             parameter
             for parameter in self.model.parameters()
             if parameter.requires_grad
-        ]
+        ] + list(self.reversal_projection.parameters())
         if not trainable_parameters:
             raise RuntimeError("No trainable parameters were found.")
 
@@ -367,8 +460,11 @@ class Trainer:
         print("\nStarting training loop:")
         print(f"Micro-batch size: {self.params['batch_size']}")
         print(f"Gradient accumulation steps: {gradient_accumulation_steps}")
+        print(f"CE weight: {ce_weight}")
+        print(f"Progress log interval: every {log_every_steps} micro-batches")
         print(f"R-Drop alpha: {rdrop_alpha}")
         print(f"SCL weight: {scl_weight}")
+        print(f"Pair-aware SCL weight: {pair_scl_weight}")
         print(f"SCL temperature: {scl_temperature}")
         print(
             "SCL queue: "
@@ -386,7 +482,7 @@ class Trainer:
 
         for epoch in range(num_epochs):
             print(f"\n>>> Epoch {epoch + 1}/{num_epochs}")
-            if scl_weight > 0:
+            if scl_weight > 0 or pair_scl_weight > 0:
                 self._refresh_scl_queues(
                     queues=scl_queues,
                     samples_per_class=scl_initial_per_class,
@@ -394,8 +490,12 @@ class Trainer:
                 )
             self.model.train()
             epoch_loss = 0.0
+            epoch_ce_loss = 0.0
+            epoch_rdrop_loss = 0.0
             epoch_scl_loss = 0.0
             scl_steps = 0
+            epoch_pair_scl_loss = 0.0
+            pair_scl_steps = 0
             epoch_consistency_loss = 0.0
             epoch_negative_mass_loss = 0.0
             consistency_steps = 0
@@ -409,8 +509,9 @@ class Trainer:
                     enabled=self.amp_enabled,
                 ):
                     outputs: SequenceClassifierOutput = self.model.forward(batch=batch, device=self.device)
+                    second_outputs: Optional[SequenceClassifierOutput] = None
                     if rdrop_alpha > 0:
-                        second_outputs: SequenceClassifierOutput = self.model.forward(
+                        second_outputs = self.model.forward(
                             batch=batch,
                             device=self.device,
                         )
@@ -419,11 +520,14 @@ class Trainer:
                             outputs.logits,
                             second_outputs.logits,
                         )
-                        loss = ce_loss + rdrop_alpha * kl_loss
+                        loss = ce_weight * ce_loss + rdrop_alpha * kl_loss
+                        epoch_rdrop_loss += kl_loss.item()
                     else:
-                        loss = outputs.loss
+                        ce_loss = outputs.loss
+                        loss = ce_weight * ce_loss
+                    epoch_ce_loss += ce_loss.item()
 
-                    if scl_weight > 0:
+                    if scl_weight > 0 or pair_scl_weight > 0:
                         features = self.model.classifier_features()
                         batch_labels = batch["labels"].detach().view(-1)
                         batch_pair_ids = [
@@ -435,18 +539,33 @@ class Trainer:
                             for class_queue in scl_queues
                             for entry in class_queue
                         ]
-                        contrastive_loss = self._queue_supervised_contrastive_loss(
-                            features=features,
-                            labels=batch_labels,
-                            pair_ids=batch_pair_ids,
-                            queue_entries=queue_entries,
-                            temperature=scl_temperature,
-                            min_queue_size=scl_min_queue_size,
-                        )
-                        if contrastive_loss is not None:
-                            loss = loss + scl_weight * contrastive_loss
-                            epoch_scl_loss += contrastive_loss.item()
-                            scl_steps += 1
+
+                        if scl_weight > 0:
+                            contrastive_loss = self._queue_supervised_contrastive_loss(
+                                features=features,
+                                labels=batch_labels,
+                                pair_ids=batch_pair_ids,
+                                queue_entries=queue_entries,
+                                temperature=scl_temperature,
+                                min_queue_size=scl_min_queue_size,
+                            )
+                            if contrastive_loss is not None:
+                                loss = loss + scl_weight * contrastive_loss
+                                epoch_scl_loss += contrastive_loss.item()
+                                scl_steps += 1
+
+                        if pair_scl_weight > 0:
+                            pair_aware_loss = self._pair_aware_scl_loss(
+                                features=features,
+                                pair_groups=batch["pair_groups"],
+                                queue_entries=queue_entries,
+                                temperature=scl_temperature,
+                                min_queue_size=scl_min_queue_size,
+                            )
+                            if pair_aware_loss is not None:
+                                loss = loss + pair_scl_weight * pair_aware_loss
+                                epoch_pair_scl_loss += pair_aware_loss.item()
+                                pair_scl_steps += 1
 
                         normalized_features = torch.nn.functional.normalize(
                             features.detach().float(),
@@ -467,6 +586,28 @@ class Trainer:
                             logits=outputs.logits,
                             pair_groups=batch["pair_groups"],
                         )
+                        if second_outputs is not None:
+                            second_consistency_loss, second_negative_mass_loss = (
+                                self._reversal_consistency_losses(
+                                    logits=second_outputs.logits,
+                                    pair_groups=batch["pair_groups"],
+                                )
+                            )
+                            if consistency_loss is not None and second_consistency_loss is not None:
+                                consistency_loss = 0.5 * (
+                                    consistency_loss + second_consistency_loss
+                                )
+                            elif consistency_loss is None:
+                                consistency_loss = second_consistency_loss
+                            if (
+                                negative_mass_loss is not None
+                                and second_negative_mass_loss is not None
+                            ):
+                                negative_mass_loss = 0.5 * (
+                                    negative_mass_loss + second_negative_mass_loss
+                                )
+                            elif negative_mass_loss is None:
+                                negative_mass_loss = second_negative_mass_loss
                         if consistency_loss is not None:
                             loss = loss + pair_consistency_weight * consistency_loss
                             epoch_consistency_loss += consistency_loss.item()
@@ -493,10 +634,45 @@ class Trainer:
                     scheduler.step()
                     optimizer.zero_grad(set_to_none=True)
 
+                if (
+                    batch_index % log_every_steps == 0
+                    or batch_index == train_data_len
+                ):
+                    current_lr = scheduler.get_last_lr()[0]
+                    gpu_memory = "CPU"
+
+                    if torch.cuda.is_available():
+                        gpu_memory = (
+                            f"{torch.cuda.memory_allocated() / 1024**3:.2f} GiB"
+                        )
+
+                    print(
+                        f"Epoch {epoch + 1}/{num_epochs} "
+                        f"progress: {batch_index}/{train_data_len} "
+                        f"batch | loss={loss.item():.6f} "
+                        f"| lr={current_lr:.3e} "
+                        f"| GPU={gpu_memory}",
+                        flush=True,
+                    )
+
             avg_loss = epoch_loss / train_data_len
             print(f"Epoch {epoch + 1} average loss: {avg_loss:.4f}")
+            print(
+                f"Epoch {epoch + 1} average CE loss: "
+                f"{epoch_ce_loss / train_data_len:.4f}"
+            )
+            if rdrop_alpha > 0:
+                print(
+                    f"Epoch {epoch + 1} average R-Drop symmetric KL: "
+                    f"{epoch_rdrop_loss / train_data_len:.4f}"
+                )
             if scl_weight > 0 and scl_steps > 0:
                 print(f"Epoch {epoch + 1} average SCL loss: {epoch_scl_loss / scl_steps:.4f}")
+            if pair_scl_weight > 0 and pair_scl_steps > 0:
+                print(
+                    f"Epoch {epoch + 1} average pair-aware SCL loss: "
+                    f"{epoch_pair_scl_loss / pair_scl_steps:.4f}"
+                )
             if pair_consistency_weight > 0 and consistency_steps > 0:
                 print(
                     f"Epoch {epoch + 1} average reversal consistency loss: "
@@ -530,6 +706,11 @@ class Trainer:
                 checkpoint_kind = "LoRA adapter" if self.params.get("use_lora", False) else "full model"
                 print(f"Saving {checkpoint_kind} for epoch {epoch + 1} to: {checkpoint_path}")
                 self.model.save(path=str(checkpoint_path))
+                if pair_scl_weight > 0:
+                    torch.save(
+                        self.reversal_projection.state_dict(),
+                        checkpoint_path / "reversal_projection.pt",
+                    )
             
             if self.params["epoch_to_stop"] is not None and (epoch + 1) == int(self.params["epoch_to_stop"]):
                 print(f"Stopping at epoch {epoch + 1} as specified.")
@@ -538,6 +719,12 @@ class Trainer:
         if self.params["save_path"] is not None:
             print(f"Saving model in path: {self.params['save_path']}")
             self.model.save(path=str(self.params["save_path"]))
+            if pair_scl_weight > 0:
+                torch.save(
+                    self.reversal_projection.state_dict(),
+                    Path(str(self.params["save_path"]))
+                    / "reversal_projection.pt",
+                )
             config_path = Path(str(self.params["save_path"])) / "training_config.json"
             config_path.write_text(
                 json.dumps(
@@ -580,6 +767,87 @@ class Trainer:
             reduction="batchmean",
         )
         return 0.5 * (forward_kl + reverse_kl)
+
+    def _pair_aware_scl_loss(
+        self,
+        *,
+        features: torch.Tensor,
+        pair_groups: List[Dict[str, Union[int, bool]]],
+        queue_entries: List[Tuple[torch.Tensor, int, str]],
+        temperature: float,
+        min_queue_size: int,
+    ) -> Optional[torch.Tensor]:
+        if len(queue_entries) < min_queue_size:
+            return None
+
+        if features.shape[0] == 0:
+            return None
+
+        feature_values = features.float()
+        anchor_features = F.normalize(feature_values, dim=-1)
+        projected_features = F.normalize(
+            self.reversal_projection(feature_values),
+            dim=-1,
+        )
+        queue_features = torch.stack(
+            [entry[0] for entry in queue_entries]
+        ).to(device=feature_values.device)
+        projected_queue = F.normalize(
+            self.reversal_projection(queue_features.float()),
+            dim=-1,
+        )
+        projection_keys = torch.cat(
+            [projected_queue, projected_features],
+            dim=0,
+        )
+        queue_offset = projected_queue.shape[0]
+
+        pair_losses = []
+
+        for group in pair_groups:
+            if not bool(group["is_reversal_pair"]):
+                continue
+
+            start = int(group["start"])
+            end = int(group["end"])
+            if end - start != 2:
+                continue
+
+            for anchor_index, positive_index in (
+                (start, end - 1),
+                (end - 1, start),
+            ):
+                logits = (
+                    anchor_features[anchor_index]
+                    @ projection_keys.transpose(0, 1)
+                ) / temperature
+
+                # Remove the anchor itself from the denominator.
+                self_key_index = queue_offset + anchor_index
+                logits = logits.index_fill(
+                    0,
+                    torch.tensor(
+                        [self_key_index],
+                        device=logits.device,
+                    ),
+                    float("-inf"),
+                )
+
+                target = torch.tensor(
+                    [queue_offset + positive_index],
+                    device=logits.device,
+                )
+                pair_losses.append(
+                    F.cross_entropy(
+                        logits.unsqueeze(0),
+                        target,
+                    )
+                )
+
+        if not pair_losses:
+            return None
+
+        return torch.stack(pair_losses).mean()
 
     def _reversal_consistency_losses(
         self,
@@ -635,9 +903,18 @@ class Trainer:
                 reversed_second_probs,
                 reduction="sum",
             )
-            pair_losses.append(
-                0.5 * (first_to_midpoint + second_to_midpoint)
+            pair_jsd = 0.5 * (
+                first_to_midpoint + second_to_midpoint
             )
+            margin = float(
+                self.params.get("pair_consistency_margin", 0.0)
+            )
+            if margin > 0:
+                pair_losses.append(
+                    torch.relu(pair_jsd - margin)
+                )
+            else:
+                pair_losses.append(pair_jsd)
             full_probabilities = torch.softmax(
                 logits[start:end].float(),
                 dim=-1,
@@ -667,6 +944,15 @@ class Trainer:
         samples_per_class: int,
         epoch: int,
     ) -> None:
+        if isinstance(self.train_dataset, ReversalPairDataset):
+            for class_queue in queues:
+                class_queue.clear()
+            print(
+                "SCL queue prefill deferred because the paired dataset "
+                "uses group indices; the queue will fill during training."
+            )
+            return
+
         for class_queue in queues:
             class_queue.clear()
 

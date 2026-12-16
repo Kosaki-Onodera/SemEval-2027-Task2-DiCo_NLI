@@ -1,0 +1,26 @@
+instance_id,pair_id,text1_lang,text2_lang,text1,text2,reverse_pair_id,label,negative_subtype,negative_subtype_id,subtype_confidence,subtype_similarity,content_overlap,subtype_reason,needs_review
+dico_phrasis_0002044__en-en__original,dico_phrasis_0002044,en,en,on the grass,by a tree,,NEGATIVE_OTHER,无关,2,low,0.285714,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002056__en-en__original,dico_phrasis_0002056,en,en,white water rafting,down the rapids,,NEGATIVE_OTHER,无关,2,low,0.411765,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002069__en-en__original,dico_phrasis_0002069,en,en,A family,A naked little girl,,NEGATIVE_OTHER,无关,2,low,0.37037,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002141__en-en__original,dico_phrasis_0002141,en,en,in a sunlit forest,on a beach,,NEGATIVE_OTHER,无关,2,low,0.357143,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002152__en-en__original,dico_phrasis_0002152,en,en,Afghans,Afghan District Governor,,NEGATIVE_OTHER,无关,2,low,0.451613,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002181__en-en__original,dico_phrasis_0002181,en,en,`` political '' changes,proposed cuts,,NEGATIVE_OTHER,无关,2,low,0.277778,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002188__en-en__original,dico_phrasis_0002188,en,en,to Cardinals,Vatican,,NEGATIVE_OTHER,无关,2,low,0.421053,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002220__en-en__original,dico_phrasis_0002220,en,en,for Mali Town,Mali army,,NEGATIVE_OTHER,无关,2,low,0.454545,0.333333,weak_boundary_low_overlap,yes
+dico_phrasis_0002242__en-en__original,dico_phrasis_0002242,en,en,Opens,begins operation,,NEGATIVE_OTHER,无关,2,low,0.380952,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002266__en-en__original,dico_phrasis_0002266,en,en,presidential elections,'s interim president,,NEGATIVE_OTHER,无关,2,low,0.428571,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002300__en-en__original,dico_phrasis_0002300,en,en,on a runway,close to the ground,,NEGATIVE_OTHER,无关,2,low,0.4,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002463__en-en__original,dico_phrasis_0002463,en,en,'s integration,to join,,NEGATIVE_OTHER,无关,2,low,0.285714,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002493__en-en__original,dico_phrasis_0002493,en,en,Russia Pulled Back,of Russian Withdrawal,,NEGATIVE_OTHER,无关,2,low,0.410256,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002510__en-en__original,dico_phrasis_0002510,en,en,as Manager,Ferguson,,NEGATIVE_OTHER,无关,2,low,0.222222,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002584__en-en__original,dico_phrasis_0002584,en,en,are playing,run,,NEGATIVE_OTHER,无关,2,low,0.285714,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002738__en-en__original,dico_phrasis_0002738,en,en,convicted,get jail time,,NEGATIVE_OTHER,无关,2,low,0.272727,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003044__en-en__original,dico_phrasis_0003044,en,en,stand,are posing,,NEGATIVE_OTHER,无关,2,low,0.266667,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003064__en-en__original,dico_phrasis_0003064,en,en,A red double decker bus,A white bus,,NEGATIVE_OTHER,无关,2,low,0.411765,0.2,weak_boundary_low_overlap,yes
+dico_phrasis_0003178__en-en__original,dico_phrasis_0003178,en,en,a pony,a brown horse,,NEGATIVE_OTHER,无关,2,low,0.421053,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003187__en-en__original,dico_phrasis_0003187,en,en,A man,A child,,NEGATIVE_OTHER,无关,2,low,0.333333,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003203__en-en__original,dico_phrasis_0003203,en,en,Yellow striped cat,An orange tabby cat,,NEGATIVE_OTHER,无关,2,low,0.27027,0.2,weak_boundary_low_overlap,yes
+dico_phrasis_0003204__en-en__original,dico_phrasis_0003204,en,en,with gardens in front of them,beside a formal garden,,NEGATIVE_OTHER,无关,2,low,0.313725,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003226__en-en__original,dico_phrasis_0003226,en,en,Two black and white dogs,A dog next to another standing dog,,NEGATIVE_OTHER,无关,2,low,0.206897,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003243__en-en__original,dico_phrasis_0003243,en,en,Parrot,A white bird,,NEGATIVE_OTHER,无关,2,low,0.222222,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003254__en-en__original,dico_phrasis_0003254,en,en,a creek,in a river,,NEGATIVE_OTHER,无关,2,low,0.470588,0.0,weak_boundary_low_overlap,yes

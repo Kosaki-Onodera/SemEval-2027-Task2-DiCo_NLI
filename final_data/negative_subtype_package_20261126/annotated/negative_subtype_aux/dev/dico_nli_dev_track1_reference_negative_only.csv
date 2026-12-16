@@ -1,0 +1,107 @@
+instance_id,pair_id,text1_lang,text2_lang,text1,text2,reverse_pair_id,label,negative_subtype,negative_subtype_id,subtype_confidence,subtype_similarity,content_overlap,subtype_reason,needs_review
+dico_phrasis_0001949__en-en__original,dico_phrasis_0001949,en,en,Syria opposition unity,Syria divided opposition,,NEGATIVE_OTHER,相近但不等价,1,medium,0.695652,0.5,lexical_or_character_overlap,no
+dico_phrasis_0001952__en-en__original,dico_phrasis_0001952,en,en,out of the water,through the water,,NEGATIVE_OTHER,相近但不等价,1,high,0.727273,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0001962__en-en__original,dico_phrasis_0001962,en,en,to Farrow,against Farrow,,NEGATIVE_OTHER,相近但不等价,1,medium,0.695652,0.5,lexical_or_character_overlap,no
+dico_phrasis_0001979__en-en__original,dico_phrasis_0001979,en,en,on Syria abuse,on Syrian chemical arms,,NEGATIVE_OTHER,相近但不等价,1,medium,0.594595,0.0,lexical_or_character_overlap,no
+dico_phrasis_0002003__en-en__original,dico_phrasis_0002003,en,en,Bangladesh collapse search,Bangladesh collapse deaths,,NEGATIVE_OTHER,相近但不等价,1,high,0.884615,0.5,lexical_or_character_overlap,no
+dico_phrasis_0002044__en-en__original,dico_phrasis_0002044,en,en,on the grass,by a tree,,NEGATIVE_OTHER,无关,2,low,0.285714,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002052__en-en__original,dico_phrasis_0002052,en,en,down a snowy hill,sledding,,NEGATIVE_OTHER,无关,2,high,0.16,0.0,low_text_and_content_overlap,no
+dico_phrasis_0002056__en-en__original,dico_phrasis_0002056,en,en,white water rafting,down the rapids,,NEGATIVE_OTHER,无关,2,low,0.411765,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002069__en-en__original,dico_phrasis_0002069,en,en,A family,A naked little girl,,NEGATIVE_OTHER,无关,2,low,0.37037,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002071__en-en__original,dico_phrasis_0002071,en,en,on an orange wand,from an orange bubble hoop,,NEGATIVE_OTHER,相近但不等价,1,medium,0.55814,0.25,lexical_or_character_overlap,no
+dico_phrasis_0002092__en-en__original,dico_phrasis_0002092,en,en,through the water,through the grass,,NEGATIVE_OTHER,相近但不等价,1,high,0.764706,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0002104__en-en__original,dico_phrasis_0002104,en,en,A blonde dog,A little blonde girl,,NEGATIVE_OTHER,相近但不等价,1,medium,0.625,0.25,lexical_or_character_overlap,no
+dico_phrasis_0002141__en-en__original,dico_phrasis_0002141,en,en,in a sunlit forest,on a beach,,NEGATIVE_OTHER,无关,2,low,0.357143,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002147__en-en__original,dico_phrasis_0002147,en,en,on Syrian chemical arms,over Syria chemical claims,,NEGATIVE_OTHER,相近但不等价,1,high,0.816327,0.166667,lexical_or_character_overlap,no
+dico_phrasis_0002152__en-en__original,dico_phrasis_0002152,en,en,Afghans,Afghan District Governor,,NEGATIVE_OTHER,无关,2,low,0.451613,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002181__en-en__original,dico_phrasis_0002181,en,en,`` political '' changes,proposed cuts,,NEGATIVE_OTHER,无关,2,low,0.277778,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002188__en-en__original,dico_phrasis_0002188,en,en,to Cardinals,Vatican,,NEGATIVE_OTHER,无关,2,low,0.421053,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002220__en-en__original,dico_phrasis_0002220,en,en,for Mali Town,Mali army,,NEGATIVE_OTHER,无关,2,low,0.454545,0.333333,weak_boundary_low_overlap,yes
+dico_phrasis_0002242__en-en__original,dico_phrasis_0002242,en,en,Opens,begins operation,,NEGATIVE_OTHER,无关,2,low,0.380952,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002244__en-en__original,dico_phrasis_0002244,en,en,two people,2,,NEGATIVE_OTHER,无关,2,high,0.0,0.0,low_text_and_content_overlap,no
+dico_phrasis_0002251__en-en__original,dico_phrasis_0002251,en,en,Muslim Brotherhood Supreme Guide,Muslim Brotherhood group,,NEGATIVE_OTHER,相近但不等价,1,high,0.75,0.4,lexical_or_character_overlap,no
+dico_phrasis_0002266__en-en__original,dico_phrasis_0002266,en,en,presidential elections,'s interim president,,NEGATIVE_OTHER,无关,2,low,0.428571,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002300__en-en__original,dico_phrasis_0002300,en,en,on a runway,close to the ground,,NEGATIVE_OTHER,无关,2,low,0.4,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002307__en-en__original,dico_phrasis_0002307,en,en,in front of a door,in front of a fence,,NEGATIVE_OTHER,相近但不等价,1,high,0.756757,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0002314__en-en__original,dico_phrasis_0002314,en,en,with a dining room,with large sofas and a dining table,,NEGATIVE_OTHER,相近但不等价,1,medium,0.528302,0.2,lexical_or_character_overlap,no
+dico_phrasis_0002383__en-en__original,dico_phrasis_0002383,en,en,with Monaco win,despite Monaco win,,NEGATIVE_OTHER,相近但不等价,1,high,0.787879,0.666667,lexical_or_character_overlap,no
+dico_phrasis_0002406__en-en__original,dico_phrasis_0002406,en,en,in Canada Oil Train Explosion,in Canada train crash,,NEGATIVE_OTHER,相近但不等价,1,medium,0.68,0.4,lexical_or_character_overlap,no
+dico_phrasis_0002436__en-en__original,dico_phrasis_0002436,en,en,over child,over daughter,,NEGATIVE_OTHER,相近但不等价,1,medium,0.521739,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0002446__en-en__original,dico_phrasis_0002446,en,en,in Ukraine,in Syria,,NEGATIVE_OTHER,相近但不等价,1,medium,0.555556,0.0,lexical_or_character_overlap,no
+dico_phrasis_0002463__en-en__original,dico_phrasis_0002463,en,en,'s integration,to join,,NEGATIVE_OTHER,无关,2,low,0.285714,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002479__en-en__original,dico_phrasis_0002479,en,en,to 6.1651,to 6.1696,,NEGATIVE_OTHER,冲突或相反,0,high,0.777778,0.333333,different_numbers,no
+dico_phrasis_0002486__en-en__original,dico_phrasis_0002486,en,en,38,to 39,,NEGATIVE_OTHER,冲突或相反,0,high,0.285714,0.0,different_numbers,no
+dico_phrasis_0002487__en-en__original,dico_phrasis_0002487,en,en,Southern Italy Coach Crash,in Italy coach crash,,NEGATIVE_OTHER,相近但不等价,1,high,0.826087,0.75,lexical_or_character_overlap,no
+dico_phrasis_0002492__en-en__original,dico_phrasis_0002492,en,en,Super typhoon,Most powerful typhoon,,NEGATIVE_OTHER,相近但不等价,1,high,0.705882,0.25,lexical_or_character_overlap,no
+dico_phrasis_0002493__en-en__original,dico_phrasis_0002493,en,en,Russia Pulled Back,of Russian Withdrawal,,NEGATIVE_OTHER,无关,2,low,0.410256,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002510__en-en__original,dico_phrasis_0002510,en,en,as Manager,Ferguson,,NEGATIVE_OTHER,无关,2,low,0.222222,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002527__en-en__original,dico_phrasis_0002527,en,en,rabbi and Israeli kingmaker,kingmaker of Israeli politics,,NEGATIVE_OTHER,相近但不等价,1,medium,0.428571,0.5,lexical_or_character_overlap,no
+dico_phrasis_0002548__en-en__original,dico_phrasis_0002548,en,en,while their dog,while a black dog,,NEGATIVE_OTHER,相近但不等价,1,medium,0.625,0.666667,lexical_or_character_overlap,no
+dico_phrasis_0002560__en-en__original,dico_phrasis_0002560,en,en,Two young children,Two small children,,NEGATIVE_OTHER,相近但不等价,1,high,0.722222,0.5,lexical_or_character_overlap,no
+dico_phrasis_0002567__en-en__original,dico_phrasis_0002567,en,en,shaving,is carving,,NEGATIVE_OTHER,相近但不等价,1,high,0.705882,0.0,lexical_or_character_overlap,no
+dico_phrasis_0002584__en-en__original,dico_phrasis_0002584,en,en,are playing,run,,NEGATIVE_OTHER,无关,2,low,0.285714,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002597__en-en__original,dico_phrasis_0002597,en,en,on a red play structure,on a red jungle gym,,NEGATIVE_OTHER,相近但不等价,1,medium,0.52381,0.2,lexical_or_character_overlap,no
+dico_phrasis_0002599__en-en__original,dico_phrasis_0002599,en,en,in the waves,on a medium wave,,NEGATIVE_OTHER,相近但不等价,1,medium,0.571429,0.0,lexical_or_character_overlap,no
+dico_phrasis_0002613__en-en__original,dico_phrasis_0002613,en,en,on the shore,on beside the beach,,NEGATIVE_OTHER,相近但不等价,1,medium,0.516129,0.0,lexical_or_character_overlap,no
+dico_phrasis_0002616__en-en__original,dico_phrasis_0002616,en,en,onto another,to another,,NEGATIVE_OTHER,相近但不等价,1,high,0.909091,0.5,lexical_or_character_overlap,no
+dico_phrasis_0002623__en-en__original,dico_phrasis_0002623,en,en,as another dog,while another dog,,NEGATIVE_OTHER,相近但不等价,1,high,0.774194,0.666667,lexical_or_character_overlap,no
+dico_phrasis_0002671__en-en__original,dico_phrasis_0002671,en,en,performs,to do,,NEGATIVE_OTHER,无关,2,high,0.153846,0.0,low_text_and_content_overlap,no
+dico_phrasis_0002676__en-en__original,dico_phrasis_0002676,en,en,A young boy,A young girl,,NEGATIVE_OTHER,相近但不等价,1,medium,0.695652,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0002708__en-en__original,dico_phrasis_0002708,en,en,6.8 quake,Magnitude 6.3 quake,,NEGATIVE_OTHER,冲突或相反,0,high,0.571429,0.4,different_numbers,no
+dico_phrasis_0002711__en-en__original,dico_phrasis_0002711,en,en,catches fire,after fire,,NEGATIVE_OTHER,相近但不等价,1,high,0.727273,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0002712__en-en__original,dico_phrasis_0002712,en,en,Israeli forces,security forces,,NEGATIVE_OTHER,相近但不等价,1,medium,0.551724,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0002715__en-en__original,dico_phrasis_0002715,en,en,after China earthquake,in China quake,,NEGATIVE_OTHER,相近但不等价,1,medium,0.666667,0.25,lexical_or_character_overlap,no
+dico_phrasis_0002738__en-en__original,dico_phrasis_0002738,en,en,convicted,get jail time,,NEGATIVE_OTHER,无关,2,low,0.272727,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0002750__en-en__original,dico_phrasis_0002750,en,en,round up,arrest,,NEGATIVE_OTHER,无关,2,high,0.142857,0.0,low_text_and_content_overlap,no
+dico_phrasis_0002772__en-en__original,dico_phrasis_0002772,en,en,against USD Thursday,against USD Tuesday,,NEGATIVE_OTHER,相近但不等价,1,high,0.923077,0.5,lexical_or_character_overlap,no
+dico_phrasis_0002790__en-en__original,dico_phrasis_0002790,en,en,in West Bank,across West Bank,,NEGATIVE_OTHER,相近但不等价,1,high,0.714286,0.666667,lexical_or_character_overlap,no
+dico_phrasis_0002792__en-en__original,dico_phrasis_0002792,en,en,2 Turkish unions,Unions,,NEGATIVE_OTHER,相近但不等价,1,medium,0.545455,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0002804__en-en__original,dico_phrasis_0002804,en,en,airline pilots,2 Turkish Airlines pilots,,NEGATIVE_OTHER,相近但不等价,1,high,0.717949,0.2,lexical_or_character_overlap,no
+dico_phrasis_0002806__en-en__original,dico_phrasis_0002806,en,en,U.S. drone strike,Pakistan drone strike,,NEGATIVE_OTHER,相近但不等价,1,high,0.736842,0.5,lexical_or_character_overlap,no
+dico_phrasis_0002842__en-en__original,dico_phrasis_0002842,en,en,for Massive Cyclone,for cyclone Phailin,,NEGATIVE_OTHER,相近但不等价,1,medium,0.578947,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0002843__en-en__original,dico_phrasis_0002843,en,en,on Friday,on Thursday,,NEGATIVE_OTHER,相近但不等价,1,high,0.7,0.0,lexical_or_character_overlap,no
+dico_phrasis_0002844__en-en__original,dico_phrasis_0002844,en,en,Northwest China,in China,,NEGATIVE_OTHER,相近但不等价,1,medium,0.608696,0.5,lexical_or_character_overlap,no
+dico_phrasis_0002898__en-en__original,dico_phrasis_0002898,en,en,may be trapped,trapped,,NEGATIVE_OTHER,相近但不等价,1,medium,0.666667,0.5,lexical_or_character_overlap,no
+dico_phrasis_0002900__en-en__original,dico_phrasis_0002900,en,en,Australian senator,Australian lawmaker,,NEGATIVE_OTHER,相近但不等价,1,high,0.702703,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0002925__en-en__original,dico_phrasis_0002925,en,en,with network-sharing deal,"network-sharing , spectrum deal",,NEGATIVE_OTHER,相近但不等价,1,high,0.714286,0.75,lexical_or_character_overlap,no
+dico_phrasis_0002927__en-en__original,dico_phrasis_0002927,en,en,New World Trade Center,One World Trade Center,,NEGATIVE_OTHER,相近但不等价,1,high,0.954545,0.6,lexical_or_character_overlap,no
+dico_phrasis_0002933__en-en__original,dico_phrasis_0002933,en,en,Nigeria lawmaker,Nigerian MP,,NEGATIVE_OTHER,相近但不等价,1,medium,0.666667,0.0,lexical_or_character_overlap,no
+dico_phrasis_0002937__en-en__original,dico_phrasis_0002937,en,en,56 stolen skulls,after 56 human skulls,,NEGATIVE_OTHER,相近但不等价,1,medium,0.594595,0.4,lexical_or_character_overlap,no
+dico_phrasis_0002938__en-en__original,dico_phrasis_0002938,en,en,in home museum,at his home,,NEGATIVE_OTHER,相近但不等价,1,medium,0.48,0.5,lexical_or_character_overlap,no
+dico_phrasis_0002943__en-en__original,dico_phrasis_0002943,en,en,in first talks,first nuclear talks,,NEGATIVE_OTHER,相近但不等价,1,medium,0.666667,0.666667,lexical_or_character_overlap,no
+dico_phrasis_0002952__en-en__original,dico_phrasis_0002952,en,en,Al Qaeda Hostages,for hostages,,NEGATIVE_OTHER,相近但不等价,1,medium,0.62069,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0002959__en-en__original,dico_phrasis_0002959,en,en,at Tian ` anmen,At Tiananmen Square,,NEGATIVE_OTHER,相近但不等价,1,high,0.705882,0.0,lexical_or_character_overlap,no
+dico_phrasis_0002986__en-en__original,dico_phrasis_0002986,en,en,as Mandela,for Mandela,,NEGATIVE_OTHER,相近但不等价,1,high,0.761905,1.0,lexical_or_character_overlap,no
+dico_phrasis_0003000__en-en__original,dico_phrasis_0003000,en,en,A striped cat,Domestic cat,,NEGATIVE_OTHER,相近但不等价,1,medium,0.56,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0003007__en-en__original,dico_phrasis_0003007,en,en,Two cats,A white cat,,NEGATIVE_OTHER,相近但不等价,1,medium,0.526316,0.0,lexical_or_character_overlap,no
+dico_phrasis_0003044__en-en__original,dico_phrasis_0003044,en,en,stand,are posing,,NEGATIVE_OTHER,无关,2,low,0.266667,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003051__en-en__original,dico_phrasis_0003051,en,en,in a fenced area,in a gated yard,,NEGATIVE_OTHER,相近但不等价,1,medium,0.645161,0.0,lexical_or_character_overlap,no
+dico_phrasis_0003056__en-en__original,dico_phrasis_0003056,en,en,on a wire grate,on a bird feeder,,NEGATIVE_OTHER,相近但不等价,1,medium,0.580645,0.0,lexical_or_character_overlap,no
+dico_phrasis_0003057__en-en__original,dico_phrasis_0003057,en,en,on the tracks,down the tracks,,NEGATIVE_OTHER,相近但不等价,1,high,0.928571,0.5,lexical_or_character_overlap,no
+dico_phrasis_0003063__en-en__original,dico_phrasis_0003063,en,en,on a crowded street,on a public street,,NEGATIVE_OTHER,相近但不等价,1,high,0.702703,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0003064__en-en__original,dico_phrasis_0003064,en,en,A red double decker bus,A white bus,,NEGATIVE_OTHER,无关,2,low,0.411765,0.2,weak_boundary_low_overlap,yes
+dico_phrasis_0003096__en-en__original,dico_phrasis_0003096,en,en,A close-up view,A side view,,NEGATIVE_OTHER,相近但不等价,1,medium,0.692308,0.25,lexical_or_character_overlap,no
+dico_phrasis_0003112__en-en__original,dico_phrasis_0003112,en,en,from a bird feeder,on a bird feeder,,NEGATIVE_OTHER,相近但不等价,1,high,0.882353,1.0,lexical_or_character_overlap,no
+dico_phrasis_0003136__en-en__original,dico_phrasis_0003136,en,en,near a model building,infant of an ornate building,,NEGATIVE_OTHER,相近但不等价,1,medium,0.653061,0.2,lexical_or_character_overlap,no
+dico_phrasis_0003178__en-en__original,dico_phrasis_0003178,en,en,a pony,a brown horse,,NEGATIVE_OTHER,无关,2,low,0.421053,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003187__en-en__original,dico_phrasis_0003187,en,en,A man,A child,,NEGATIVE_OTHER,无关,2,low,0.333333,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003193__en-en__original,dico_phrasis_0003193,en,en,the tracks,on a track,,NEGATIVE_OTHER,相近但不等价,1,medium,0.6,0.0,lexical_or_character_overlap,no
+dico_phrasis_0003200__en-en__original,dico_phrasis_0003200,en,en,in a top hat,with a top hat,,NEGATIVE_OTHER,相近但不等价,1,high,0.846154,1.0,lexical_or_character_overlap,no
+dico_phrasis_0003203__en-en__original,dico_phrasis_0003203,en,en,Yellow striped cat,An orange tabby cat,,NEGATIVE_OTHER,无关,2,low,0.27027,0.2,weak_boundary_low_overlap,yes
+dico_phrasis_0003204__en-en__original,dico_phrasis_0003204,en,en,with gardens in front of them,beside a formal garden,,NEGATIVE_OTHER,无关,2,low,0.313725,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003226__en-en__original,dico_phrasis_0003226,en,en,Two black and white dogs,A dog next to another standing dog,,NEGATIVE_OTHER,无关,2,low,0.206897,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003241__en-en__original,dico_phrasis_0003241,en,en,one,as one,,NEGATIVE_OTHER,相近但不等价,1,medium,0.666667,1.0,lexical_or_character_overlap,no
+dico_phrasis_0003243__en-en__original,dico_phrasis_0003243,en,en,Parrot,A white bird,,NEGATIVE_OTHER,无关,2,low,0.222222,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003245__en-en__original,dico_phrasis_0003245,en,en,into the camera,at the camera,,NEGATIVE_OTHER,相近但不等价,1,high,0.857143,0.5,lexical_or_character_overlap,no
+dico_phrasis_0003250__en-en__original,dico_phrasis_0003250,en,en,A dining table,A wooden table,,NEGATIVE_OTHER,相近但不等价,1,high,0.714286,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0003251__en-en__original,dico_phrasis_0003251,en,en,"with candles , wine , and a teapot","with candles , wine , and a purple plastic bowl",,NEGATIVE_OTHER,相近但不等价,1,high,0.740741,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0003254__en-en__original,dico_phrasis_0003254,en,en,a creek,in a river,,NEGATIVE_OTHER,无关,2,low,0.470588,0.0,weak_boundary_low_overlap,yes
+dico_phrasis_0003264__en-en__original,dico_phrasis_0003264,en,en,of a truck,of a van,,NEGATIVE_OTHER,相近但不等价,1,medium,0.555556,0.0,lexical_or_character_overlap,no
+dico_phrasis_0003267__en-en__original,dico_phrasis_0003267,en,en,near water and a big ship,with water and a barge,,NEGATIVE_OTHER,相近但不等价,1,medium,0.638298,0.2,lexical_or_character_overlap,no
+dico_phrasis_0003281__en-en__original,dico_phrasis_0003281,en,en,in a shop,in a cafe,,NEGATIVE_OTHER,相近但不等价,1,medium,0.555556,0.0,lexical_or_character_overlap,no
+dico_phrasis_0003283__en-en__original,dico_phrasis_0003283,en,en,A close-up view,Close up,,NEGATIVE_OTHER,相近但不等价,1,medium,0.608696,0.666667,lexical_or_character_overlap,no
+dico_phrasis_0003290__en-en__original,dico_phrasis_0003290,en,en,A white bicycle,Old style bicycle,,NEGATIVE_OTHER,相近但不等价,1,medium,0.6875,0.25,lexical_or_character_overlap,no
+dico_phrasis_0003294__en-en__original,dico_phrasis_0003294,en,en,A young boy,A small boy,,NEGATIVE_OTHER,相近但不等价,1,medium,0.545455,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0003304__en-en__original,dico_phrasis_0003304,en,en,on a leather couch,on a black couch,,NEGATIVE_OTHER,相近但不等价,1,high,0.764706,0.333333,lexical_or_character_overlap,no
+dico_phrasis_0003307__en-en__original,dico_phrasis_0003307,en,en,of a silver train engine,of a black train engine,,NEGATIVE_OTHER,相近但不等价,1,high,0.808511,0.5,lexical_or_character_overlap,no
+dico_phrasis_0003320__en-en__original,dico_phrasis_0003320,en,en,from a tree,in a tree,,NEGATIVE_OTHER,相近但不等价,1,high,0.7,1.0,lexical_or_character_overlap,no

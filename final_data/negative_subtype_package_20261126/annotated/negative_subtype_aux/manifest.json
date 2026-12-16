@@ -1,0 +1,112 @@
+{
+  "annotation_version": "coarse_rule_v1",
+  "labels": [
+    "冲突或相反",
+    "相近但不等价",
+    "无关"
+  ],
+  "label_to_id": {
+    "冲突或相反": 0,
+    "相近但不等价": 1,
+    "无关": 2
+  },
+  "annotation_status": "accepted_weak_labels_without_manual_review",
+  "official_label_unchanged": "NEGATIVE_OTHER",
+  "training_warning": "The user accepted coarse_rule_v1 as auxiliary weak labels. needs_review is retained for provenance but is not a blocking flag.",
+  "backups": [
+    {
+      "split": "train",
+      "kind": "participant",
+      "source": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\train\\dico_nli_train_track1_participant_labeled.csv",
+      "backup": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\backups\\original_20261126\\train\\dico_nli_train_track1_participant_labeled.csv",
+      "sha256": "a50edb3c0ecc5b9ab67cbb091353f091bce3538937078d95a64976116bab3cf1"
+    },
+    {
+      "split": "train",
+      "kind": "reference",
+      "source": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\train\\dico_nli_train_track1_reference.csv",
+      "backup": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\backups\\original_20261126\\train\\dico_nli_train_track1_reference.csv",
+      "sha256": "52a79b7b94c136df3c1dcaa67430377d18d805b18ce641d5c9938e0b9577234a"
+    },
+    {
+      "split": "dev",
+      "kind": "participant",
+      "source": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\dev\\dico_nli_dev_track1_participant_labeled.csv",
+      "backup": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\backups\\original_20261126\\dev\\dico_nli_dev_track1_participant_labeled.csv",
+      "sha256": "223e3dbe694715b13641a3d750d7621a811dc1f55beedd4be5aa46f79bfef6e9"
+    },
+    {
+      "split": "dev",
+      "kind": "reference",
+      "source": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\dev\\dico_nli_dev_track1_reference.csv",
+      "backup": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\backups\\original_20261126\\dev\\dico_nli_dev_track1_reference.csv",
+      "sha256": "c2557046a97be011d3a1ce094f62134f90e113e1813ca4ff9d8b9534008da5a1"
+    }
+  ],
+  "outputs": [
+    {
+      "source": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\train\\dico_nli_train_track1_participant_labeled.csv",
+      "annotated_output": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\negative_subtype_aux\\train\\dico_nli_train_track1_participant_labeled_with_negative_subtype.csv",
+      "negative_only_output": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\negative_subtype_aux\\train\\dico_nli_train_track1_participant_labeled_negative_only.csv",
+      "review_output": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\negative_subtype_aux\\train\\dico_nli_train_track1_participant_labeled_needs_review.csv",
+      "total_rows": 3042,
+      "negative_rows": 478,
+      "subtype_counts": {
+        "冲突或相反": 40,
+        "无关": 141,
+        "相近但不等价": 297
+      },
+      "needs_review": 120,
+      "split": "train",
+      "kind": "participant"
+    },
+    {
+      "source": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\train\\dico_nli_train_track1_reference.csv",
+      "annotated_output": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\negative_subtype_aux\\train\\dico_nli_train_track1_reference_with_negative_subtype.csv",
+      "negative_only_output": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\negative_subtype_aux\\train\\dico_nli_train_track1_reference_negative_only.csv",
+      "review_output": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\negative_subtype_aux\\train\\dico_nli_train_track1_reference_needs_review.csv",
+      "total_rows": 3042,
+      "negative_rows": 478,
+      "subtype_counts": {
+        "冲突或相反": 40,
+        "无关": 141,
+        "相近但不等价": 297
+      },
+      "needs_review": 120,
+      "split": "train",
+      "kind": "reference"
+    },
+    {
+      "source": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\dev\\dico_nli_dev_track1_participant_labeled.csv",
+      "annotated_output": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\negative_subtype_aux\\dev\\dico_nli_dev_track1_participant_labeled_with_negative_subtype.csv",
+      "negative_only_output": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\negative_subtype_aux\\dev\\dico_nli_dev_track1_participant_labeled_negative_only.csv",
+      "review_output": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\negative_subtype_aux\\dev\\dico_nli_dev_track1_participant_labeled_needs_review.csv",
+      "total_rows": 660,
+      "negative_rows": 106,
+      "subtype_counts": {
+        "冲突或相反": 3,
+        "无关": 29,
+        "相近但不等价": 74
+      },
+      "needs_review": 25,
+      "split": "dev",
+      "kind": "participant"
+    },
+    {
+      "source": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\dev\\dico_nli_dev_track1_reference.csv",
+      "annotated_output": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\negative_subtype_aux\\dev\\dico_nli_dev_track1_reference_with_negative_subtype.csv",
+      "negative_only_output": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\negative_subtype_aux\\dev\\dico_nli_dev_track1_reference_negative_only.csv",
+      "review_output": "D:\\SemEval-2027-Task2-DiCo_NLI\\final_data\\negative_subtype_aux\\dev\\dico_nli_dev_track1_reference_needs_review.csv",
+      "total_rows": 660,
+      "negative_rows": 106,
+      "subtype_counts": {
+        "冲突或相反": 3,
+        "无关": 29,
+        "相近但不等价": 74
+      },
+      "needs_review": 25,
+      "split": "dev",
+      "kind": "reference"
+    }
+  ]
+}

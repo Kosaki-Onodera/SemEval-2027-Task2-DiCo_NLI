@@ -10,6 +10,9 @@ GRADIENT_ACCUMULATION_STEPS="${GRADIENT_ACCUMULATION_STEPS:-16}"
 EPOCHS="${EPOCHS:-3}"
 LEARNING_RATE="${LEARNING_RATE:-2e-5}"
 COMPUTE_DTYPE="${COMPUTE_DTYPE:-float16}"
+SCL_WEIGHT="${SCL_WEIGHT:-0.05}"
+SCL_TEMPERATURE="${SCL_TEMPERATURE:-0.07}"
+LORA_TARGET_MODULES="${LORA_TARGET_MODULES:-Wqkv,Wo}"
 
 KAGGLE_DATA_ROOT="/kaggle/input/datasets/gongbaoxin/dico-nli-dataset/final_data"
 if [[ -z "${DATA_ROOT:-}" ]]; then
@@ -68,11 +71,11 @@ export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:T
     --lora_r 16 \
     --lora_alpha 32 \
     --lora_dropout 0.05 \
-    --lora_target_modules "Wqkv,Wo" \
+    --lora_target_modules "${LORA_TARGET_MODULES}" \
     --negative_class_weight 1.0 \
     --rdrop_alpha 0.0 \
-    --scl_weight 0.05 \
-    --scl_temperature 0.07 \
+    --scl_weight "${SCL_WEIGHT}" \
+    --scl_temperature "${SCL_TEMPERATURE}" \
     --scl_queue_size 512 \
     --scl_min_queue_size 64 \
     --scl_per_class_queue_size 128 \

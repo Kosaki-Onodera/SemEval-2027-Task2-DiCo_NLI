@@ -7,6 +7,7 @@ MODEL_PATH="${MODEL_PATH:-answerdotai/ModernBERT-large}"
 MAX_LENGTH="${MAX_LENGTH:-128}"
 MICRO_BATCH_SIZE="${MICRO_BATCH_SIZE:-1}"
 GRADIENT_ACCUMULATION_STEPS="${GRADIENT_ACCUMULATION_STEPS:-16}"
+NEGATIVE_SAMPLING_RATIO="${NEGATIVE_SAMPLING_RATIO:-0.0}"
 EPOCHS="${EPOCHS:-5}"
 LEARNING_RATE="${LEARNING_RATE:-2e-5}"
 COMPUTE_DTYPE="${COMPUTE_DTYPE:-float16}"
@@ -67,6 +68,7 @@ fi
     --lr "${LEARNING_RATE}" \
     --batch_size "${MICRO_BATCH_SIZE}" \
     --gradient_accumulation_steps "${GRADIENT_ACCUMULATION_STEPS}" \
+    --negative_sampling_ratio "${NEGATIVE_SAMPLING_RATIO}" \
     --wd 1e-5 \
     --num_epochs "${EPOCHS}" \
     --no-is_optuna_trial \
